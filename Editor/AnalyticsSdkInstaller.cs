@@ -11,6 +11,7 @@ public static class AnalyticsSdkInstaller
 {
     private const string ManifestPath = "Packages/manifest.json";
     private const string LocalPackagesFolder = "LocalPackages";
+    private const string TempFolder = "Temp/OneUpAnalytics";
     private const string FirebaseUrl = "https://dl.google.com/games/registry/unity/";
     private const string UpdateKey = "OneUp.Analytics.Update";
     private const string AttemptsKey = "OneUp.Analytics.InstallAttempts";
@@ -20,6 +21,7 @@ public static class AnalyticsSdkInstaller
     private static bool isRunning;
     private static UnityWebRequest request;
     private static string downloadPath;
+    private static System.Action<string> downloaded;
 
     static AnalyticsSdkInstaller()
     {
@@ -40,6 +42,16 @@ public static class AnalyticsSdkInstaller
         if (isRunning || attempts >= MaxAttempts)
             return;
 
+        string[] folderPackages = AnalyticsManifestEditor.GetMissingFolderPackages(File.Exists, Directory.Exists);
+        if (folderPackages.Length > 0)
+        {
+            isRunning = true;
+            SessionState.SetInt(AttemptsKey, attempts + 1);
+            Debug.Log($"AnalyticsSdkInstaller - Adding {folderPackages[0]} to {AnalyticsManifestEditor.FirebaseFolder}.");
+            Download(AnalyticsManifestEditor.GetFirebaseFileName(folderPackages[0], AnalyticsSdkVersionsConfig.Load().firebase), TempFolder, ExtractToFolder);
+            return;
+        }
+
         string manifest = File.ReadAllText(ManifestPath);
         bool updating = SessionState.GetBool(UpdateKey, false);
         if (!updating && !AnalyticsManifestEditor.NeedsAutoInstall(manifest, Directory.Exists))
@@ -52,7 +64,7 @@ public static class AnalyticsSdkInstaller
         Debug.Log("AnalyticsSdkInstaller - Installing missing analytics SDKs.");
 
         if (missingFiles.Length > 0)
-            Download(missingFiles[0]);
+            Download(missingFiles[0], LocalPackagesFolder, null);
         else if (updating)
             WriteUpdate();
         else
@@ -115,15 +127,24 @@ public static class AnalyticsSdkInstaller
         Client.Resolve();
     }
 
-    private static void Download(string fileName)
+    private static void Download(string fileName, string folder, System.Action<string> onDownloaded)
     {
         string package = fileName.Replace($"-{AnalyticsSdkVersionsConfig.Load().firebase}.tgz", "");
-        Directory.CreateDirectory(LocalPackagesFolder);
-        downloadPath = Path.Combine(LocalPackagesFolder, fileName);
+        Directory.CreateDirectory(folder);
+        downloadPath = Path.Combine(folder, fileName);
+        downloaded = onDownloaded;
         request = UnityWebRequest.Get($"{FirebaseUrl}{package}/{fileName}");
         request.downloadHandler = new DownloadHandlerFile(downloadPath + PartExtension);
         request.SendWebRequest();
         EditorApplication.update += WaitForDownload;
+    }
+
+    private static void ExtractToFolder(string tarballPath)
+    {
+        List<string> written = AnalyticsTarball.ExtractMissing(tarballPath, File.Exists);
+        File.Delete(tarballPath);
+        Debug.Log($"AnalyticsSdkInstaller - Added {written.Count} files from {Path.GetFileName(tarballPath)}.");
+        AssetDatabase.Refresh();
     }
 
     private static void WaitForDownload()
@@ -140,7 +161,10 @@ public static class AnalyticsSdkInstaller
 
         if (success)
         {
+            if (File.Exists(downloadPath))
+                File.Delete(downloadPath);
             File.Move(downloadPath + PartExtension, downloadPath);
+            downloaded?.Invoke(downloadPath);
             EditorApplication.delayCall += RunNextStep;
             return;
         }

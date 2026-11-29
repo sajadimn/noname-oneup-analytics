@@ -24,7 +24,18 @@ public static class AnalyticsManifestEditor
     {
         "com.google.firebase.app",
         "com.google.firebase.analytics",
+        "com.google.firebase.remote-config",
     };
+
+    private static readonly Dictionary<string, string> FolderMarkers = new Dictionary<string, string>
+    {
+        {"com.google.firebase.app", "Assets/Firebase/Plugins/Firebase.App.dll"},
+        {"com.google.firebase.analytics", "Assets/Firebase/Plugins/Firebase.Analytics.dll"},
+        {"com.google.firebase.remote-config", "Assets/Firebase/Plugins/Firebase.RemoteConfig.dll"},
+    };
+
+    private static readonly string[] FolderRoots = {"Firebase/", "Plugins/"};
+    private const string TarballRoot = "package/";
 
     public static string GetFirebaseFileName(string package)
     {
@@ -55,6 +66,27 @@ public static class AnalyticsManifestEditor
         return FirebasePackages.Select(x => GetFirebaseFileName(x, versions.firebase))
             .Where(x => !fileExists($"LocalPackages/{x}"))
             .ToArray();
+    }
+
+    public static string[] GetMissingFolderPackages(Func<string, bool> fileExists, Func<string, bool> folderExists)
+    {
+        if (!folderExists(FirebaseFolder))
+            return new string[0];
+
+        return FirebasePackages.Where(x => !fileExists(FolderMarkers[x])).ToArray();
+    }
+
+    public static string GetFolderTargetPath(string entry, Func<string, bool> fileExists)
+    {
+        if (!entry.StartsWith(TarballRoot))
+            return null;
+
+        string relative = entry.Substring(TarballRoot.Length);
+        if (!FolderRoots.Any(relative.StartsWith))
+            return null;
+
+        string target = "Assets/" + relative;
+        return fileExists(target) ? null : target;
     }
 
     public static string AddSdks(string manifestJson, Func<string, bool> folderExists)
