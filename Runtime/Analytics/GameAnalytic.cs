@@ -191,19 +191,30 @@ public class GameAnalytic : BaseAnalytic
     }
 
     public override void SendAdEvent(AdAction adAction, AdType adType, string adSdkName, string adPlacement,
-        AdError adError)
+        AdError adError, AdEventData adEventData = null)
     {
         if (!gameAnalyticsInitialized)
             return;
 
         GAAdAction gaAdAction = (GAAdAction)((int)adAction);
         GAAdType gaAdType = (GAAdType)((int)adType);
-        if (adError == AdError.Undefined)
-            GameAnalytics.NewAdEvent(gaAdAction, gaAdType, adSdkName, adPlacement);
+        if (adEventData == null)
+        {
+            if (adError == AdError.Undefined)
+                GameAnalytics.NewAdEvent(gaAdAction, gaAdType, adSdkName, adPlacement);
+            else
+                GameAnalytics.NewAdEvent(gaAdAction, gaAdType, adSdkName, adPlacement, (GAAdError)((int)adError));
+        }
         else
-            GameAnalytics.NewAdEvent(gaAdAction, gaAdType, adSdkName, adPlacement, (GAAdError)((int)adError));
+        {
+            if (adError == AdError.Undefined)
+                GameAnalytics.NewAdEvent(gaAdAction, gaAdType, adSdkName, adPlacement, adEventData.ToFields(adAction));
+            else
+                GameAnalytics.NewAdEvent(gaAdAction, gaAdType, adSdkName, adPlacement, (GAAdError)((int)adError),
+                    adEventData.ToFields(adAction));
+        }
         DebugLog(
-            $"Send Ad Event : {gaAdAction} AdType: {gaAdType} AdSdkName: {adSdkName} Placement: {adPlacement} AdError: {adError}");
+            $"Send Ad Event : {gaAdAction} AdType: {gaAdType} AdSdkName: {adSdkName} Placement: {adPlacement} AdError: {adError} {FieldsLog(adEventData, adAction)}");
     }
 
     protected override void DebugLog(string _logText)

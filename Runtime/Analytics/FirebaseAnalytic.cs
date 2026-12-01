@@ -242,7 +242,7 @@ public class FirebaseAnalytic : BaseAnalytic
     }
 
     public override void SendAdEvent(AdAction adAction, AdType adType, string adSdkName, string adPlacement,
-        AdError adError)
+        AdError adError, AdEventData adEventData = null)
     {
         if (!firebaseInitialized)
             return;
@@ -255,9 +255,18 @@ public class FirebaseAnalytic : BaseAnalytic
             new Parameter("AdPlacement", adPlacement),
             new Parameter("AdError", adError.ToString())
         };
+        if (adEventData != null)
+            parameters = parameters.Concat(adEventData.ToFields(adAction).Select(ToParameter)).ToArray();
         FirebaseAnalytics.LogEvent("AdEvent", parameters);
         DebugLog(
-            $"Send Ad Event : {adAction} AdType: {adType} AdSdkName: {adSdkName} Placement: {adPlacement} AdError: {adError}");
+            $"Send Ad Event : {adAction} AdType: {adType} AdSdkName: {adSdkName} Placement: {adPlacement} AdError: {adError} {FieldsLog(adEventData, adAction)}");
+    }
+
+    private static Parameter ToParameter(KeyValuePair<string, object> field)
+    {
+        return field.Value is double number
+            ? new Parameter(field.Key, number)
+            : new Parameter(field.Key, field.Value.ToString());
     }
 
     public override void ResetAnalyticsData()
