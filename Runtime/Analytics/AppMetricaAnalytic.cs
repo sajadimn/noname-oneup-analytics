@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using Io.AppMetrica;
 using Io.AppMetrica.Ecommerce;
@@ -259,17 +260,30 @@ public class AppMetricaAnalytic : BaseAnalytic
     }
 
     public override void SendAdEvent(AdAction adAction, AdType adType, string adSdkName, string adPlacement,
-        AdError adError)
+        AdError adError, AdEventData adEventData = null)
     {
         if (!appMetricaAnalyticInitialized)
             return;
 
         string eventParameter =
-            $"{{\"AdAction\":\"{adAction}\",\"AdType\":\"{adType}\",\"AdSdkName\":\"{adSdkName}\",\"AdPlacement\":\"{adPlacement}\",\"AdError\":\"{adError}\"}}";
+            $"{{\"AdAction\":\"{adAction}\",\"AdType\":\"{adType}\",\"AdSdkName\":\"{adSdkName}\",\"AdPlacement\":\"{adPlacement}\",\"AdError\":\"{adError}\"{AdFieldsJson(adEventData, adAction)}}}";
         AppMetrica.ReportEvent("AdEvent", eventParameter);
         AppMetrica.SendEventsBuffer();
         DebugLog(
-            $"Send Ad Event : {adAction} AdType: {adType} AdSdkName: {adSdkName} Placement: {adPlacement} AdError: {adError}");
+            $"Send Ad Event : {adAction} AdType: {adType} AdSdkName: {adSdkName} Placement: {adPlacement} AdError: {adError} {FieldsLog(adEventData, adAction)}");
+    }
+
+    public static string AdFieldsJson(AdEventData adEventData, AdAction adAction)
+    {
+        if (adEventData == null)
+            return string.Empty;
+        return string.Concat(adEventData.ToFields(adAction).Select(field =>
+            $",\"{field.Key}\":{(field.Value is double number ? number.ToString("R", CultureInfo.InvariantCulture) : $"\"{EscapeJson(field.Value.ToString())}\"")}"));
+    }
+
+    private static string EscapeJson(string text)
+    {
+        return text.Replace("\\", "\\\\").Replace("\"", "\\\"");
     }
 
     public void GetDeviceId()

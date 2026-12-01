@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 public enum AnalyticType
 {
@@ -79,4 +80,47 @@ public class AnalyticTypeConfig
 {
     public AnalyticType type;
     public BaseAnalyticsConfig config;
+}
+
+public class AdEventData
+{
+    public const string PlatformKey = "ad_platform";
+    public const string NetworkKey = "ad_source";
+    public const string AdUnitKey = "ad_unit_name";
+    public const string FormatKey = "ad_format";
+    public const string RevenueKey = "value";
+    public const string CurrencyKey = "currency";
+
+    public string Platform { get; }
+    public string Network { get; }
+    public string AdUnit { get; }
+    public string Format { get; }
+    public double Revenue { get; }
+    public string Currency { get; }
+
+    public AdEventData(string platform, string network, string adUnit, string format, double revenue,
+        string currency)
+    {
+        Platform = platform ?? string.Empty;
+        Network = network ?? string.Empty;
+        AdUnit = adUnit ?? string.Empty;
+        Format = format ?? string.Empty;
+        Revenue = revenue;
+        Currency = currency ?? string.Empty;
+    }
+
+    public Dictionary<string, object> ToFields(AdAction adAction)
+    {
+        var fields = new Dictionary<string, object>
+        {
+            { PlatformKey, Platform },
+            { NetworkKey, Network },
+            { AdUnitKey, AdUnit },
+            { FormatKey, Format },
+            { CurrencyKey, Currency }
+        };
+        if (adAction == AdAction.Show)
+            fields.Add(RevenueKey, Revenue);
+        return fields;
+    }
 }
