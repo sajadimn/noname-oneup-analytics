@@ -227,7 +227,7 @@ public class FirebaseAnalytic : BaseAnalytic
         if (!firebaseInitialized)
             return;
 
-        string[] result = new string[] { $"{status}:{progression01}:{progression02}:{score}" };
+        string[] result = new string[] { $"{status}_{progression01}_{progression02}_{score}" };
         SendAnalyticEvent(result);
     }
 
@@ -237,7 +237,7 @@ public class FirebaseAnalytic : BaseAnalytic
         if (!firebaseInitialized)
             return;
 
-        string[] result = new string[] { $"{status}:{progression01}:{progression02}:{progression03}:{score}" };
+        string[] result = new string[] { $"{status}_{progression01}_{progression02}_{progression03}_{score}" };
         SendAnalyticEvent(result);
     }
 
