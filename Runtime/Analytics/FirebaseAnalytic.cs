@@ -113,7 +113,13 @@ public class FirebaseAnalytic : BaseAnalytic
         if (!firebaseInitialized)
             return;
 
-        FirebaseAnalytics.LogEvent(_name, _parameterName, _parameterValue);
+        Parameter[] parameters = new Parameter[2];
+        int index = 0;
+        parameters[index] = new Parameter("parameter", _parameterName);
+        index++;
+        parameters[index] = new Parameter("parameter_value", _parameterValue);
+        List<Parameter> designEvent = parameters.ToList();
+        FirebaseAnalytics.LogEvent(_name, designEvent.ToArray());
         DebugLog(string.Format("Send Design Event : {0} : {1} : {2}", _name, _parameterName,
             _parameterValue));
     }
@@ -123,7 +129,13 @@ public class FirebaseAnalytic : BaseAnalytic
         if (!firebaseInitialized)
             return;
 
-        FirebaseAnalytics.LogEvent(_name, _parameterName, _parameterValue);
+        Parameter[] parameters = new Parameter[2];
+        int index = 0;
+        parameters[index] = new Parameter("parameter", _parameterName);
+        index++;
+        parameters[index] = new Parameter("parameter_value", _parameterValue);
+        List<Parameter> designEvent = parameters.ToList();
+        FirebaseAnalytics.LogEvent(_name, designEvent.ToArray());
         DebugLog(string.Format("Send Design Event : {0} : {1} : {2}", _name, _parameterName,
             _parameterValue));
     }
@@ -133,7 +145,13 @@ public class FirebaseAnalytic : BaseAnalytic
         if (!firebaseInitialized)
             return;
 
-        FirebaseAnalytics.LogEvent(_name, _parameterName, _parameterValue);
+        Parameter[] parameters = new Parameter[2];
+        int index = 0;
+        parameters[index] = new Parameter("parameter", _parameterName);
+        index++;
+        parameters[index] = new Parameter("parameter_value", _parameterValue);
+        List<Parameter> designEvent = parameters.ToList();
+        FirebaseAnalytics.LogEvent(_name, designEvent.ToArray());
         DebugLog(string.Format("Send Design Event : {0} : {1} : {2}", _name, _parameterName,
             _parameterValue));
     }
@@ -143,7 +161,13 @@ public class FirebaseAnalytic : BaseAnalytic
         if (!firebaseInitialized)
             return;
 
-        FirebaseAnalytics.LogEvent(_name, _parameterName, _parameterValue);
+        Parameter[] parameters = new Parameter[2];
+        int index = 0;
+        parameters[index] = new Parameter("parameter", _parameterName);
+        index++;
+        parameters[index] = new Parameter("parameter_value", _parameterValue);
+        List<Parameter> designEvent = parameters.ToList();
+        FirebaseAnalytics.LogEvent(_name, designEvent.ToArray());
         DebugLog(string.Format("Send Design Event : {0} : {1} : {2}", _name, _parameterName,
             _parameterValue));
     }
@@ -185,18 +209,19 @@ public class FirebaseAnalytic : BaseAnalytic
         if (!firebaseInitialized)
             return;
 
-        string[] result = new string[_name.Length + 2];
+        Parameter[] parameters = new Parameter[Math.Max(_name.Length, 1)];
         int index = 0;
-        foreach (var item in _name)
+        for (int i = 1; i < _name.Length; i++)
         {
-            result[index] = item;
+            parameters[index] = new Parameter("progression" + (i + 1), _name[i]);
             index++;
         }
 
-        result[index] = status.ToString();
-        index++;
-        result[index] = score.ToString();
-        SendAnalyticEvent(result);
+        parameters[index] = new Parameter("score", score);
+        string eventName = _name.Length > 0 ? $"{status}_{_name[0]}" : status.ToString();
+        List<Parameter> progressionEvent = parameters.ToList();
+        FirebaseAnalytics.LogEvent(eventName, progressionEvent.ToArray());
+        DebugLog(string.Format("Send Progression Event : {0} : {1} : {2}", status, string.Join(" : ", _name), score));
     }
 
     public override void SendResourceEvent(ResourceFlowType status, string currency, float amount, string itemType,
@@ -227,8 +252,14 @@ public class FirebaseAnalytic : BaseAnalytic
         if (!firebaseInitialized)
             return;
 
-        string[] result = new string[] { $"{status}_{progression01}_{progression02}_{score}" };
-        SendAnalyticEvent(result);
+        Parameter[] parameters = new Parameter[2];
+        int index = 0;
+        parameters[index] = new Parameter("progression2", progression02);
+        index++;
+        parameters[index] = new Parameter("score", score);
+        List<Parameter> progressionEvent = parameters.ToList();
+        FirebaseAnalytics.LogEvent($"{status}_{progression01}", progressionEvent.ToArray());
+        DebugLog(string.Format("Send Progression Event : {0} : {1} : {2} : {3}", status, progression01, progression02, score));
     }
 
     public override void SendProgressionEvent(ProgressionStatus status, string progression01, string progression02,
@@ -237,8 +268,16 @@ public class FirebaseAnalytic : BaseAnalytic
         if (!firebaseInitialized)
             return;
 
-        string[] result = new string[] { $"{status}_{progression01}_{progression02}_{progression03}_{score}" };
-        SendAnalyticEvent(result);
+        Parameter[] parameters = new Parameter[3];
+        int index = 0;
+        parameters[index] = new Parameter("progression2", progression02);
+        index++;
+        parameters[index] = new Parameter("progression3", progression03);
+        index++;
+        parameters[index] = new Parameter("score", score);
+        List<Parameter> progressionEvent = parameters.ToList();
+        FirebaseAnalytics.LogEvent($"{status}_{progression01}", progressionEvent.ToArray());
+        DebugLog(string.Format("Send Progression Event : {0} : {1} : {2} : {3} : {4}", status, progression01, progression02, progression03, score));
     }
 
     public override void SendAdImpressionEvent(AdType adType, AdEventData adEventData)
