@@ -190,31 +190,16 @@ public class GameAnalytic : BaseAnalytic
             $"Send Progression Event : {progressionStatus} Progression: {progression01} Progression: {progression02} Progression: {progression03} Score: {score}");
     }
 
-    public override void SendAdEvent(AdAction adAction, AdType adType, string adSdkName, string adPlacement,
-        AdError adError, AdEventData adEventData = null)
+    public override void SendAdImpressionEvent(AdType adType, AdEventData adEventData)
     {
-        if (!gameAnalyticsInitialized)
+        if (!gameAnalyticsInitialized || adEventData == null)
             return;
 
-        GAAdAction gaAdAction = (GAAdAction)((int)adAction);
         GAAdType gaAdType = (GAAdType)((int)adType);
-        if (adEventData == null)
-        {
-            if (adError == AdError.Undefined)
-                GameAnalytics.NewAdEvent(gaAdAction, gaAdType, adSdkName, adPlacement);
-            else
-                GameAnalytics.NewAdEvent(gaAdAction, gaAdType, adSdkName, adPlacement, (GAAdError)((int)adError));
-        }
-        else
-        {
-            if (adError == AdError.Undefined)
-                GameAnalytics.NewAdEvent(gaAdAction, gaAdType, adSdkName, adPlacement, adEventData.ToFields(adAction));
-            else
-                GameAnalytics.NewAdEvent(gaAdAction, gaAdType, adSdkName, adPlacement, (GAAdError)((int)adError),
-                    adEventData.ToFields(adAction));
-        }
+        Dictionary<string, object> customFields = adEventData.ToCustomFields();
+        GameAnalytics.NewAdEvent(GAAdAction.Show, gaAdType, adEventData.Platform, adEventData.AdUnit, customFields);
         DebugLog(
-            $"Send Ad Event : {gaAdAction} AdType: {gaAdType} AdSdkName: {adSdkName} Placement: {adPlacement} AdError: {adError} {FieldsLog(adEventData, adAction)}");
+            $"Send Ad Impression Event : {AdEventData.EventName} ad_platform: {adEventData.Platform} ad_source: {adEventData.Network} ad_unit_name: {adEventData.AdUnit} ad_format: {adEventData.Format} value: {adEventData.Revenue} currency: {adEventData.Currency}");
     }
 
     protected override void DebugLog(string _logText)
