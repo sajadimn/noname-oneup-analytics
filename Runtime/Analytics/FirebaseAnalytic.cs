@@ -241,32 +241,22 @@ public class FirebaseAnalytic : BaseAnalytic
         SendAnalyticEvent(result);
     }
 
-    public override void SendAdEvent(AdAction adAction, AdType adType, string adSdkName, string adPlacement,
-        AdError adError, AdEventData adEventData = null)
+    public override void SendAdImpressionEvent(AdType adType, AdEventData adEventData)
     {
-        if (!firebaseInitialized)
+        if (!firebaseInitialized || adEventData == null)
             return;
 
-        Parameter[] parameters =
-        {
-            new Parameter("AdAction", adAction.ToString()),
-            new Parameter("AdType", adType.ToString()),
-            new Parameter("AdSdkName", adSdkName),
-            new Parameter("AdPlacement", adPlacement),
-            new Parameter("AdError", adError.ToString())
+        var impressionParameters = new[] {
+          new Parameter("ad_platform", adEventData.Platform),
+          new Parameter("ad_source", adEventData.Network),
+          new Parameter("ad_unit_name", adEventData.AdUnit),
+          new Parameter("ad_format", adEventData.Format),
+          new Parameter("value", adEventData.Revenue),
+          new Parameter("currency", adEventData.Currency),
         };
-        if (adEventData != null)
-            parameters = parameters.Concat(adEventData.ToFields(adAction).Select(ToParameter)).ToArray();
-        FirebaseAnalytics.LogEvent("AdEvent", parameters);
+        FirebaseAnalytics.LogEvent("ad_impression", impressionParameters);
         DebugLog(
-            $"Send Ad Event : {adAction} AdType: {adType} AdSdkName: {adSdkName} Placement: {adPlacement} AdError: {adError} {FieldsLog(adEventData, adAction)}");
-    }
-
-    private static Parameter ToParameter(KeyValuePair<string, object> field)
-    {
-        return field.Value is double number
-            ? new Parameter(field.Key, number)
-            : new Parameter(field.Key, field.Value.ToString());
+            $"Send Ad Impression Event : {AdEventData.EventName} ad_platform: {adEventData.Platform} ad_source: {adEventData.Network} ad_unit_name: {adEventData.AdUnit} ad_format: {adEventData.Format} value: {adEventData.Revenue} currency: {adEventData.Currency}");
     }
 
     public override void ResetAnalyticsData()

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 
@@ -21,14 +20,7 @@ public abstract class BaseAnalytic
     public abstract void SendProgressionEvent(ProgressionStatus status, string progression01, string progression02, string progression03, int score);
     public abstract void SendResourceEvent(ResourceFlowType status, string currency, float amount, string itemType, string itemId);
     public abstract void SendResourceEvent(ResourceFlowType status, string currency, float amount, string itemType, string itemId, IDictionary<string, object> customFields, bool mergeFields = false);
-    public abstract void SendAdEvent(AdAction adAction, AdType adType, string adSdkName, string adPlacement, AdError adError, AdEventData adEventData = null);
-
-    protected static string FieldsLog(AdEventData adEventData, AdAction adAction)
-    {
-        if (adEventData == null)
-            return string.Empty;
-        return string.Join(" ", adEventData.ToFields(adAction).Select(field => $"{field.Key}: {field.Value}"));
-    }
+    public abstract void SendAdImpressionEvent(AdType adType, AdEventData adEventData);
 
     public virtual void ResetAnalyticsData()
     {

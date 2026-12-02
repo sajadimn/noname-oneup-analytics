@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using Newtonsoft.Json.Linq;
 using Io.AppMetrica;
 using Io.AppMetrica.Ecommerce;
@@ -259,31 +258,17 @@ public class AppMetricaAnalytic : BaseAnalytic
             $"Send Progression Event : {status} Progression: {progression01} Progression: {progression02} Progression: {progression03} Score: {score}");
     }
 
-    public override void SendAdEvent(AdAction adAction, AdType adType, string adSdkName, string adPlacement,
-        AdError adError, AdEventData adEventData = null)
+    public override void SendAdImpressionEvent(AdType adType, AdEventData adEventData)
     {
-        if (!appMetricaAnalyticInitialized)
+        if (!appMetricaAnalyticInitialized || adEventData == null)
             return;
 
         string eventParameter =
-            $"{{\"AdAction\":\"{adAction}\",\"AdType\":\"{adType}\",\"AdSdkName\":\"{adSdkName}\",\"AdPlacement\":\"{adPlacement}\",\"AdError\":\"{adError}\"{AdFieldsJson(adEventData, adAction)}}}";
-        AppMetrica.ReportEvent("AdEvent", eventParameter);
+            $"{{\"ad_platform\":\"{adEventData.Platform}\",\"ad_source\":\"{adEventData.Network}\",\"ad_unit_name\":\"{adEventData.AdUnit}\",\"ad_format\":\"{adEventData.Format}\",\"value\":\"{adEventData.Revenue.ToString(CultureInfo.InvariantCulture)}\",\"currency\":\"{adEventData.Currency}\"}}";
+        AppMetrica.ReportEvent("ad_impression", eventParameter);
         AppMetrica.SendEventsBuffer();
         DebugLog(
-            $"Send Ad Event : {adAction} AdType: {adType} AdSdkName: {adSdkName} Placement: {adPlacement} AdError: {adError} {FieldsLog(adEventData, adAction)}");
-    }
-
-    public static string AdFieldsJson(AdEventData adEventData, AdAction adAction)
-    {
-        if (adEventData == null)
-            return string.Empty;
-        return string.Concat(adEventData.ToFields(adAction).Select(field =>
-            $",\"{field.Key}\":{(field.Value is double number ? number.ToString("R", CultureInfo.InvariantCulture) : $"\"{EscapeJson(field.Value.ToString())}\"")}"));
-    }
-
-    private static string EscapeJson(string text)
-    {
-        return text.Replace("\\", "\\\\").Replace("\"", "\\\"");
+            $"Send Ad Impression Event : {AdEventData.EventName} ad_platform: {adEventData.Platform} ad_source: {adEventData.Network} ad_unit_name: {adEventData.AdUnit} ad_format: {adEventData.Format} value: {adEventData.Revenue} currency: {adEventData.Currency}");
     }
 
     public void GetDeviceId()

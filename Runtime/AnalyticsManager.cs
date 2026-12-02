@@ -325,21 +325,14 @@ public class AnalyticsManager : MonoSingleton<AnalyticsManager>
                 itemId, customFields, mergeFields);
     }
 
-    public void SendAdEvent(AdAction adAction, AdType adType, string adSdkName, string adPlacement,
-        List<AnalyticType> _analyticTypes = null, AdEventData adEventData = null)
-    {
-        SendAdEvent(adAction, adType, adSdkName, adPlacement, AdError.Undefined, _analyticTypes, adEventData);
-    }
-
-    public void SendAdEvent(AdAction adAction, AdType adType, string adSdkName, string adPlacement,
-        AdError adError, List<AnalyticType> _analyticTypes = null, AdEventData adEventData = null)
+    public void SendAdImpressionEvent(AdType adType, AdEventData adEventData,
+        List<AnalyticType> _analyticTypes = null)
     {
         List<AnalyticType> types = _analyticTypes != null && _analyticTypes.Count > 0 ? _analyticTypes : analyticTypes;
         if (types == null || types.Count == 0)
             return;
 
         foreach (var type in types)
-            analytics.Find(x => x.type == type)?.analytic
-                .SendAdEvent(adAction, adType, adSdkName, adPlacement, adError, adEventData);
+            analytics.Find(x => x.type == type)?.analytic.SendAdImpressionEvent(adType, adEventData);
     }
 }

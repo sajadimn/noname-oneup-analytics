@@ -39,18 +39,6 @@ public enum ProgressionStatus
     Fail = 3
 }
 [Serializable]
-public enum AdAction
-{
-    Undefined = 0,
-    Clicked = 1,
-    Show = 2,
-    FailedShow = 3,
-    RewardReceived = 4,
-    Request = 5,
-    Loaded = 6
-}
-
-[Serializable]
 public enum AdType
 {
     Undefined = 0,
@@ -64,18 +52,6 @@ public enum AdType
 }
 
 [Serializable]
-public enum AdError
-{
-    Undefined = 0,
-    Unknown = 1,
-    Offline = 2,
-    NoFill = 3,
-    InternalError = 4,
-    InvalidRequest = 5,
-    UnableToPrecache = 6
-}
-
-[Serializable]
 public class AnalyticTypeConfig
 {
     public AnalyticType type;
@@ -84,6 +60,7 @@ public class AnalyticTypeConfig
 
 public class AdEventData
 {
+    public const string EventName = "ad_impression";
     public const string PlatformKey = "ad_platform";
     public const string NetworkKey = "ad_source";
     public const string AdUnitKey = "ad_unit_name";
@@ -109,18 +86,26 @@ public class AdEventData
         Currency = currency ?? string.Empty;
     }
 
-    public Dictionary<string, object> ToFields(AdAction adAction)
+    public Dictionary<string, object> ToFields()
     {
-        var fields = new Dictionary<string, object>
+        return new Dictionary<string, object>
         {
             { PlatformKey, Platform },
             { NetworkKey, Network },
             { AdUnitKey, AdUnit },
             { FormatKey, Format },
+            { RevenueKey, Revenue },
             { CurrencyKey, Currency }
         };
-        if (adAction == AdAction.Show)
-            fields.Add(RevenueKey, Revenue);
-        return fields;
+    }
+
+    public Dictionary<string, object> ToCustomFields()
+    {
+        return new Dictionary<string, object>
+        {
+            { NetworkKey, Network },
+            { RevenueKey, Revenue },
+            { CurrencyKey, Currency }
+        };
     }
 }
