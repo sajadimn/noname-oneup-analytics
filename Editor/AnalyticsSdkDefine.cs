@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -12,6 +13,15 @@ public static class AnalyticsSdkDefine
         Apply(NamedBuildTarget.iOS);
     }
 
+    public static string[] GetDefines(string[] defines, Func<string, bool> exists)
+    {
+        string[] updated = defines;
+        updated = Update(updated, "ONEUP_FIREBASE", exists(AnalyticsManifestEditor.FirebaseFolder) && exists(AnalyticsManifestEditor.FirebaseAnalyticsFile));
+        updated = Update(updated, "ONEUP_GAMEANALYTICS", exists(AnalyticsManifestEditor.GameAnalyticsFolder));
+        updated = Update(updated, "ONEUP_APPMETRICA", exists(AnalyticsManifestEditor.AppMetricaFolder));
+        return updated;
+    }
+
     private static void Apply(NamedBuildTarget target)
     {
         string[] defines = PlayerSettings.GetScriptingDefineSymbols(target)
@@ -19,18 +29,14 @@ public static class AnalyticsSdkDefine
             .Where(x => !string.IsNullOrEmpty(x))
             .ToArray();
 
-        string[] updated = defines;
-        updated = Update(updated, "ONEUP_FIREBASE", AnalyticsManifestEditor.FirebaseFolder);
-        updated = Update(updated, "ONEUP_GAMEANALYTICS", AnalyticsManifestEditor.GameAnalyticsFolder);
-        updated = Update(updated, "ONEUP_APPMETRICA", AnalyticsManifestEditor.AppMetricaFolder);
+        string[] updated = GetDefines(defines, x => Directory.Exists(x) || File.Exists(x));
 
         if (!updated.SequenceEqual(defines))
             PlayerSettings.SetScriptingDefineSymbols(target, string.Join(";", updated));
     }
 
-    private static string[] Update(string[] defines, string define, string folder)
+    private static string[] Update(string[] defines, string define, bool installed)
     {
-        bool installed = Directory.Exists(folder);
         if (installed == defines.Contains(define))
             return defines;
 
