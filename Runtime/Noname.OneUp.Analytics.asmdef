@@ -25,7 +25,7 @@
             "define": "ONEUP_GAMEANALYTICS"
         },
         {
-            "name": "com.google.firebase.app",
+            "name": "com.google.firebase.analytics",
             "expression": "",
             "define": "ONEUP_FIREBASE"
         }

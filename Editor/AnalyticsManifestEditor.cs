@@ -11,6 +11,7 @@ public static class AnalyticsManifestEditor
     public const string FirebaseVersion = "13.17.1";
     public const string DependencyManagerVersion = "1.2.187";
     public const string FirebaseFolder = "Assets/Firebase";
+    public const string FirebaseAnalyticsFile = "Assets/Firebase/Plugins/Firebase.Analytics.dll";
     public const string AppMetricaFolder = "Assets/appmetrica-unity-plugin-main";
     public const string GameAnalyticsFolder = "Assets/GA-SDK-UNITY-master";
 
@@ -30,7 +31,7 @@ public static class AnalyticsManifestEditor
     private static readonly Dictionary<string, string> FolderMarkers = new Dictionary<string, string>
     {
         {"com.google.firebase.app", "Assets/Firebase/Plugins/Firebase.App.dll"},
-        {"com.google.firebase.analytics", "Assets/Firebase/Plugins/Firebase.Analytics.dll"},
+        {"com.google.firebase.analytics", FirebaseAnalyticsFile},
         {"com.google.firebase.remote-config", "Assets/Firebase/Plugins/Firebase.RemoteConfig.dll"},
     };
 

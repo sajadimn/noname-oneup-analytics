@@ -24,4 +24,5 @@ Other Firebase packages can listen to `AnalyticsManager.OnFirebaseInitialized`. 
 Works on Unity 2021.3 and newer, including Unity 6.7. The SDK versions it installs by default also work on Unity 6.7: GameAnalytics 8.4.0 (8.0.1 does not compile on Unity 6.5 and newer) and Firebase 13.17.1 (Firebase 14 needs Swift Packages for iOS builds). Google's External Dependency Manager is deprecated: add [noname-oneup-dependency-manager](https://github.com/sajadimn/noname-oneup-dependency-manager) to use Unity's External Dependency Manager instead (Unity 2022.3 and newer).
 
 ## Changelog
+- 2.1.2: the Firebase code waits for Firebase Analytics, so a project where another package installs Firebase first no longer shows a compile error while installing.
 - 2.1.1: default GameAnalytics 8.4.0 and Firebase 13.17.1.
