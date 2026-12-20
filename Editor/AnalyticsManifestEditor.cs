@@ -7,8 +7,8 @@ using Newtonsoft.Json.Linq;
 public static class AnalyticsManifestEditor
 {
     public const string AppMetricaUrl = "https://github.com/appmetrica/appmetrica-unity-plugin.git#v6.10.0";
-    public const string GameAnalyticsUrl = "https://github.com/GameAnalytics/GA-SDK-UNITY.git#8.0.1";
-    public const string FirebaseVersion = "13.14.0";
+    public const string GameAnalyticsUrl = "https://github.com/GameAnalytics/GA-SDK-UNITY.git#8.4.0";
+    public const string FirebaseVersion = "13.17.1";
     public const string DependencyManagerVersion = "1.2.187";
     public const string FirebaseFolder = "Assets/Firebase";
     public const string AppMetricaFolder = "Assets/appmetrica-unity-plugin-main";
