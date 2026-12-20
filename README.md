@@ -19,3 +19,9 @@ Add this to `Packages/manifest.json` before this package, or it cannot compile:
 7. Firebase names (since 2.1.0): Firebase event names stay fixed and the changing values go in parameters, within Firebase's limits (names up to 40 characters, letters, digits and `_`, at most 500 event names). Progression events are named `{status}_{progression01}` (e.g. `Complete_ContentUnlocked`) with parameters `progression2`, `progression3`, `score`. Three-part events `SendAnalyticEvent(name, parameterName, value)` send parameters `parameter` and `parameter_value`.
 
 Other Firebase packages can listen to `AnalyticsManager.OnFirebaseInitialized`. Push notifications are in [noname-oneup-firebase-notification](https://github.com/sajadimn/noname-oneup-firebase-notification), which does not need this package.
+
+## Unity versions
+Works on Unity 2021.3 and newer, including Unity 6.7. The SDK versions it installs by default also work on Unity 6.7: GameAnalytics 8.4.0 (8.0.1 does not compile on Unity 6.5 and newer) and Firebase 13.17.1 (Firebase 14 needs Swift Packages for iOS builds). Google's External Dependency Manager is deprecated: add [noname-oneup-dependency-manager](https://github.com/sajadimn/noname-oneup-dependency-manager) to use Unity's External Dependency Manager instead (Unity 2022.3 and newer).
+
+## Changelog
+- 2.1.1: default GameAnalytics 8.4.0 and Firebase 13.17.1.
