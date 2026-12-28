@@ -129,6 +129,13 @@ public class AnalyticsManager : MonoSingleton<AnalyticsManager>
 #endif
     }
 
+    public void RefreshFirebaseInstanceId()
+    {
+#if ONEUP_FIREBASE
+        (GetAnalytic(AnalyticType.FirebaseAnalytics) as FirebaseAnalytic)?.RefreshAppInstanceId();
+#endif
+    }
+
     public string GetAppMetricaId()
     {
 #if ONEUP_APPMETRICA

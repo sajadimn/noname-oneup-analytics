@@ -20,14 +20,19 @@ using Firebase.Analytics;
 
 public class FirebaseAnalytic : BaseAnalytic
 {
+    public const string InstanceIdSaveKey = "OneUp.Analytics.FirebaseInstanceId";
+    private static readonly float[] InstanceIdRetryDelays = {2f, 5f, 10f, 30f};
+
     protected DependencyStatus dependencyStatus = DependencyStatus.UnavailableOther;
     protected bool firebaseInitialized = false;
     private FireBaseAnalyticsConfig fireBaseAnalyticsConfig;
-    private string firebaseAppInstanceId;
+    private AnalyticsInstanceId instanceId;
 
     public override void Init(BaseAnalyticsConfig config)
     {
         fireBaseAnalyticsConfig = config as FireBaseAnalyticsConfig;
+        instanceId = new AnalyticsInstanceId(InstanceIdRetryDelays, () => FirebaseAnalytics.GetAnalyticsInstanceIdAsync(),
+            seconds => Task.Delay(TimeSpan.FromSeconds(seconds)), LoadInstanceId, SaveInstanceId);
         FirebaseApp.CheckAndFixDependenciesAsync().ContinueWithOnMainThread(task =>
         {
             dependencyStatus = task.Result;
@@ -51,12 +56,19 @@ public class FirebaseAnalytic : BaseAnalytic
         FirebaseAnalytics.SetSessionTimeoutDuration(new TimeSpan(0, 30, 0));
         firebaseInitialized = true;
         AnalyticsManager.NotifyFirebaseInitialized();
-        FirebaseAnalytics.GetAnalyticsInstanceIdAsync().ContinueWith(task =>
-        {
-            DebugLog(string.Format("FirebaseAnalytic - Initialize - FirebaseAnalyticsInstanceID: {0}",
-                task.Result));
-            firebaseAppInstanceId = task.Result;
-        });
+        _ = instanceId.Refresh();
+    }
+
+    private static string LoadInstanceId()
+    {
+        return PlayerPrefs.GetString(InstanceIdSaveKey, string.Empty);
+    }
+
+    private void SaveInstanceId(string id)
+    {
+        PlayerPrefs.SetString(InstanceIdSaveKey, id);
+        PlayerPrefs.Save();
+        DebugLog(string.Format("FirebaseAnalytic - SaveInstanceId - FirebaseAnalyticsInstanceID: {0}", id));
     }
 
     public override void SendAnalyticEvent(string[] _name)
@@ -305,6 +317,7 @@ public class FirebaseAnalytic : BaseAnalytic
             return;
         DebugLog("Reset Analytics Data.");
         FirebaseAnalytics.ResetAnalyticsData();
+        _ = instanceId.Reset();
     }
 
     public override Task<string> DisplayAnalyticsInstanceId()
@@ -330,12 +343,17 @@ public class FirebaseAnalytic : BaseAnalytic
         }).Unwrap();
     }
 
-    public string GetAppInstanceId()
+    public void RefreshAppInstanceId()
     {
         if (!firebaseInitialized)
-            return string.Empty;
+            return;
 
-        return firebaseAppInstanceId;
+        _ = instanceId.Refresh();
+    }
+
+    public string GetAppInstanceId()
+    {
+        return instanceId.Value;
     }
 
     protected override void DebugLog(string _logText)
