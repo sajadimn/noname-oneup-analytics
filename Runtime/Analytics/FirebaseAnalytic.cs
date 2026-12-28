@@ -22,6 +22,7 @@ public class FirebaseAnalytic : BaseAnalytic
 {
     public const string InstanceIdSaveKey = "OneUp.Analytics.FirebaseInstanceId";
     private static readonly float[] InstanceIdRetryDelays = {2f, 5f, 10f, 30f};
+    private static readonly float[] StartRetryDelays = {0.5f, 1f, 2f, 5f, 10f, 30f};
 
     protected DependencyStatus dependencyStatus = DependencyStatus.UnavailableOther;
     protected bool firebaseInitialized = false;
@@ -32,20 +33,29 @@ public class FirebaseAnalytic : BaseAnalytic
     {
         fireBaseAnalyticsConfig = config as FireBaseAnalyticsConfig;
         instanceId = new AnalyticsInstanceId(InstanceIdRetryDelays, () => FirebaseAnalytics.GetAnalyticsInstanceIdAsync(),
-            seconds => Task.Delay(TimeSpan.FromSeconds(seconds)), LoadInstanceId, SaveInstanceId);
-        FirebaseApp.CheckAndFixDependenciesAsync().ContinueWithOnMainThread(task =>
+            Wait, LoadInstanceId, SaveInstanceId);
+        _ = new AnalyticsStart(StartRetryDelays, StartFirebase, Wait).Run();
+    }
+
+    private async Task StartFirebase()
+    {
+        if (firebaseInitialized)
+            return;
+
+        dependencyStatus = await FirebaseApp.CheckAndFixDependenciesAsync();
+        if (dependencyStatus != DependencyStatus.Available)
         {
-            dependencyStatus = task.Result;
-            if (dependencyStatus == DependencyStatus.Available)
-            {
-                Initialize();
-            }
-            else
-            {
-                Debug.LogError(
-                    "Could Not Resolve All Firebase Dependencies: " + dependencyStatus);
-            }
-        });
+            Debug.LogError("Could Not Resolve All Firebase Dependencies: " + dependencyStatus);
+            return;
+        }
+
+        _ = FirebaseApp.DefaultInstance;
+        Initialize();
+    }
+
+    private static Task Wait(float seconds)
+    {
+        return Task.Delay(TimeSpan.FromSeconds(seconds));
     }
 
     protected override void Initialize()
@@ -55,8 +65,8 @@ public class FirebaseAnalytic : BaseAnalytic
         FirebaseAnalytics.SetAnalyticsCollectionEnabled(true);
         FirebaseAnalytics.SetSessionTimeoutDuration(new TimeSpan(0, 30, 0));
         firebaseInitialized = true;
-        AnalyticsManager.NotifyFirebaseInitialized();
         _ = instanceId.Refresh();
+        AnalyticsManager.NotifyFirebaseInitialized();
     }
 
     private static string LoadInstanceId()

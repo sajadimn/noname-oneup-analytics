@@ -20,12 +20,13 @@ Add this to `Packages/manifest.json` before this package, or it cannot compile:
 
 `AnalyticsManager.Instance.GetFirebaseInstanceId()` gives the Firebase instance ID. It is empty on the first launch until Firebase answers; later launches use the saved one until Firebase gives a fresh one. `RefreshFirebaseInstanceId()` asks Firebase for a fresh one, for example when the player taps Buy; the current ID stays until the answer comes.
 
-Other Firebase packages can listen to `AnalyticsManager.OnFirebaseInitialized`. Push notifications are in [noname-oneup-firebase-notification](https://github.com/sajadimn/noname-oneup-firebase-notification), which does not need this package.
+Firebase allows only one start check at a time. When another script or package is already running one, Analytics tries again after 0.5, 1, 2, 5, 10 and 30 seconds; events sent to Firebase before it is ready are not kept, so let Analytics start first. Other Firebase packages can listen to `AnalyticsManager.OnFirebaseInitialized`. Push notifications are in [noname-oneup-firebase-notification](https://github.com/sajadimn/noname-oneup-firebase-notification), which does not need this package.
 
 ## Unity versions
 Works on Unity 2021.3 and newer, including Unity 6.7. The SDK versions it installs by default also work on Unity 6.7: GameAnalytics 8.4.0 (8.0.1 does not compile on Unity 6.5 and newer) and Firebase 13.17.1 (Firebase 14 needs Swift Packages for iOS builds). Google's External Dependency Manager is deprecated: add [noname-oneup-dependency-manager](https://github.com/sajadimn/noname-oneup-dependency-manager) to use Unity's External Dependency Manager instead (Unity 2022.3 and newer).
 
 ## Changelog
+- 2.2.1: Firebase Analytics starts again after a failed start, for example when another package checks Firebase at the same moment. Before, one failed start lost every Firebase event until the next launch.
 - 2.2.0: the Firebase instance ID is saved on the device, so `GetFirebaseInstanceId()` has it from the second launch before Firebase starts. A failed or empty answer is asked again after 2, 5, 10 and 30 seconds. `ResetAnalyticsData` clears the saved ID and asks for the new one. New `RefreshFirebaseInstanceId()`.
 - 2.1.2: the Firebase code waits for Firebase Analytics, so a project where another package installs Firebase first no longer shows a compile error while installing.
 - 2.1.1: default GameAnalytics 8.4.0 and Firebase 13.17.1.
