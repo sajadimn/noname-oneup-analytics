@@ -25,6 +25,9 @@ public class GameAnalytic : BaseAnalytic
         GA_Setup.SetAvailableResourceCurrencies(gameAnalyticsConfig.availableResourceCurrencies);
         GA_Setup.SetAvailableResourceItemTypes(gameAnalyticsConfig.availableResourceItemTypes);
 
+        if (gameAnalyticsConfig.sendAppVersionAsBuild)
+            GameAnalytics.SettingsGA.UsePlayerSettingsBuildNumber = true;
+
         GameAnalytics.Initialize();
         gameAnalyticsInitialized = true;
     }
