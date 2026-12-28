@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using Io.AppMetrica;
 using Io.AppMetrica.Ecommerce;
@@ -9,13 +10,17 @@ using UnityEngine;
 
 public class AppMetricaAnalytic : BaseAnalytic
 {
+    public const string DeviceIdSaveKey = "OneUp.Analytics.AppMetricaDeviceId";
+    private static readonly float[] DeviceIdRetryDelays = {2f, 5f, 10f, 30f};
+
     protected bool appMetricaAnalyticInitialized = false;
     private AppMetricaAnalyticsConfig appMetricaAnalyticsConfig;
-    private string appMetricaDeviceIdHash;
+    private AnalyticsInstanceId deviceId;
 
     public override void Init(BaseAnalyticsConfig config)
     {
         appMetricaAnalyticsConfig = config as AppMetricaAnalyticsConfig;
+        deviceId = new AnalyticsInstanceId(DeviceIdRetryDelays, RequestDeviceId, Wait, LoadDeviceId, SaveDeviceId);
         Initialize();
     }
 
@@ -273,6 +278,12 @@ public class AppMetricaAnalytic : BaseAnalytic
 
     public void GetDeviceId()
     {
+        _ = deviceId?.Refresh();
+    }
+
+    private Task<string> RequestDeviceId()
+    {
+        TaskCompletionSource<string> answer = new TaskCompletionSource<string>();
         var keys = new string[]
         {
             StartupParamsKey.AppMetricaUuid,
@@ -280,28 +291,43 @@ public class AppMetricaAnalytic : BaseAnalytic
             StartupParamsKey.AppMetricaDeviceIDHash
         };
 
-        AppMetrica.RequestStartupParams(OnDeviceId, keys);
+        AppMetrica.RequestStartupParams(
+            (result, errorReason) => answer.TrySetResult(ReadDeviceId(result, errorReason)), keys);
+        return answer.Task;
     }
 
-    private void OnDeviceId(StartupParamsResult result, StartupParamsErrorReason errorReason)
+    private static Task Wait(float seconds)
+    {
+        return Task.Delay(TimeSpan.FromSeconds(seconds));
+    }
+
+    private static string LoadDeviceId()
+    {
+        return PlayerPrefs.GetString(DeviceIdSaveKey, string.Empty);
+    }
+
+    private static void SaveDeviceId(string id)
+    {
+        PlayerPrefs.SetString(DeviceIdSaveKey, id);
+        PlayerPrefs.Save();
+    }
+
+    private string ReadDeviceId(StartupParamsResult result, StartupParamsErrorReason errorReason)
     {
         if (result == null)
         {
-            DebugLog($"OnDeviceId - Error: {errorReason}");
-            return;
+            DebugLog($"ReadDeviceId - Error: {errorReason}");
+            return null;
         }
 
         DebugLog(
-            $"OnDeviceId - Success \n UUID: {result.Uuid}\n DeviceID: {result.DeviceId}\n DeviceIDHash: {result.DeviceIdHash}");
-        appMetricaDeviceIdHash = result.DeviceIdHash;
+            $"ReadDeviceId - Success \n UUID: {result.Uuid}\n DeviceID: {result.DeviceId}\n DeviceIDHash: {result.DeviceIdHash}");
+        return result.DeviceIdHash;
     }
 
     public string GetAppMetricaDeviceIdHash()
     {
-        if (!appMetricaAnalyticInitialized)
-            return string.Empty;
-
-        return appMetricaDeviceIdHash;
+        return deviceId?.Value ?? string.Empty;
     }
 
     protected override void DebugLog(string _logText)
