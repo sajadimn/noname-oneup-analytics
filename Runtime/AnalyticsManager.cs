@@ -36,7 +36,7 @@ public class AnalyticsManager : MonoSingleton<AnalyticsManager>
             {
                 case AnalyticType.FirebaseAnalytics:
                 {
-#if ONEUP_FIREBASE
+#if ONEUP_FIREBASE && !UNITY_WEBGL
                     try
                     {
                         FirebaseAnalytic FirebaseAnalytic = new FirebaseAnalytic();
@@ -122,7 +122,7 @@ public class AnalyticsManager : MonoSingleton<AnalyticsManager>
 
     public string GetFirebaseInstanceId()
     {
-#if ONEUP_FIREBASE
+#if ONEUP_FIREBASE && !UNITY_WEBGL
         return (GetAnalytic(AnalyticType.FirebaseAnalytics) as FirebaseAnalytic)?.GetAppInstanceId();
 #else
         return null;
@@ -131,7 +131,7 @@ public class AnalyticsManager : MonoSingleton<AnalyticsManager>
 
     public void RefreshFirebaseInstanceId()
     {
-#if ONEUP_FIREBASE
+#if ONEUP_FIREBASE && !UNITY_WEBGL
         (GetAnalytic(AnalyticType.FirebaseAnalytics) as FirebaseAnalytic)?.RefreshAppInstanceId();
 #endif
     }

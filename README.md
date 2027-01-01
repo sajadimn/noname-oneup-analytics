@@ -30,6 +30,7 @@ Firebase allows only one start check at a time. When another script or package i
 Works on Unity 2021.3 and newer, including Unity 6.7. The SDK versions it installs by default also work on Unity 6.7: GameAnalytics 8.4.0 (8.0.1 does not compile on Unity 6.5 and newer) and Firebase 13.17.1 (Firebase 14 needs Swift Packages for iOS builds). Google's External Dependency Manager is deprecated: add [noname-oneup-dependency-manager](https://github.com/sajadimn/noname-oneup-dependency-manager) to use Unity's External Dependency Manager instead (Unity 2022.3 and newer).
 
 ## Changelog
+- 2.4.1: compiles for web. Firebase has no web version, so a web build leaves it out with a warning; GameAnalytics and AppMetrica stay as they are. Android and iOS behave as before.
 - 2.4.0: the AppMetrica ID is saved on the device, so `GetAppMetricaId()` has it from the second launch before AppMetrica answers. A failed or empty answer is asked again after 2, 5, 10 and 30 seconds.
 - 2.3.0: GameAnalytics gets the app version as its Build (`sendAppVersionAsBuild` in `GameAnalyticsConfig`, on by default). Before, a project that did not turn it on in GameAnalytics' own settings sent the fixed `0.1`.
 - 2.2.1: Firebase Analytics starts again after a failed start, for example when another package checks Firebase at the same moment. Before, one failed start lost every Firebase event until the next launch.
