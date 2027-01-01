@@ -1,4 +1,4 @@
-#if ONEUP_FIREBASE
+#if ONEUP_FIREBASE && !UNITY_WEBGL
 using System.Collections.Generic;
 using Firebase;
 using Firebase.Extensions;
